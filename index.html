@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测测你最有可能成为的记者类型</title>
+  <style>
+    :root {
+      --navy: #070b83;
+      --navy-deep: #02045d;
+      --navy-soft: #1118a6;
+      --pink: #ff40bd;
+      --pink-hot: #ff2fae;
+      --lavender: #d9b8ff;
+      --lavender-soft: #f1e2ff;
+      --white: #fffdf8;
+      --ink: #f9f8ff;
+      --muted: #d7d5ff;
+      --sand: #e5c59e;
+      --shadow: rgba(1, 3, 72, 0.38);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--lavender);
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.75;
+      background:
+        linear-gradient(90deg, var(--lavender) 0 6.5vw, transparent 6.5vw),
+        radial-gradient(circle at 84% 58%, rgba(255, 64, 189, 0.18), transparent 25rem),
+        linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+      overflow-x: hidden;
+    }
+
+    .poster-shell {
+      position: relative;
+      min-height: 100vh;
+      padding: 82px clamp(18px, 5vw, 74px) 44px clamp(28px, 9vw, 120px);
+    }
+
+    .top-band {
+      position: fixed;
+      z-index: 0;
+      top: 48px;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: var(--pink);
+      box-shadow: 0 18px 42px rgba(255, 64, 189, 0.22);
+    }
+
+    .vertical-word {
+      position: fixed;
+      left: clamp(14px, 3.6vw, 44px);
+      bottom: 42px;
+      z-index: 1;
+      color: var(--pink);
+      font-size: clamp(46px, 8vw, 118px);
+      font-weight: 900;
+      line-height: 0.82;
+      letter-spacing: 0;
+      text-transform: lowercase;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-shadow: 10px 0 0 rgba(255, 253, 248, 0.95);
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      margin: 72px auto 0;
+    }
+
+    .quiz-card {
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(4, 7, 111, 0.82);
+      box-shadow: 0 26px 70px var(--shadow);
+      backdrop-filter: blur(8px);
+      min-height: 560px;
+      padding: clamp(28px, 5vw, 54px);
+      border-radius: var(--radius);
+    }
+
+    .page {
+      display: none;
+      min-height: 100%;
+    }
+
+    .page.active {
+      display: grid;
+      align-content: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: var(--pink);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    h1 {
+      color: var(--white);
+      font-family: Georgia, "Times New Roman", "SimSun", serif;
+      font-size: clamp(38px, 7vw, 76px);
+      line-height: 1.06;
+      letter-spacing: 0;
+      margin-bottom: 22px;
+    }
+
+    .pink-line {
+      display: block;
+      color: var(--pink);
+    }
+
+    .desc {
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 17px;
+      margin-bottom: 34px;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 12px;
+      margin: 26px 0 36px;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .meta-icon {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 2px solid var(--pink);
+      border-radius: 50%;
+      color: var(--pink);
+      font-weight: 900;
+    }
+
+    .progress-wrap {
+      margin-bottom: 26px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), #f2c184);
+      border-radius: inherit;
+      transition: width 0.24s ease;
+    }
+
+    .question-title {
+      margin-bottom: 24px;
+      color: var(--white);
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .options {
+      display: grid;
+      gap: 13px;
+      margin-bottom: 32px;
+    }
+
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      min-height: 70px;
+      padding: 14px 18px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.055);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .option:hover {
+      transform: translateX(4px);
+      border-color: rgba(255, 64, 189, 0.85);
+      background: rgba(255, 64, 189, 0.12);
+    }
+
+    .option.selected {
+      border-color: var(--pink);
+      background: rgba(255, 64, 189, 0.2);
+      box-shadow: inset 5px 0 0 var(--pink);
+    }
+
+    .letter {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--navy);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .option-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--pink);
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #ff63c9;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: var(--white);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .result-kicker {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .result-title {
+      margin: 10px 0 8px;
+      color: var(--pink);
+      font-family: Georgia, "Times New Roman", "SimSun", serif;
+      font-size: clamp(44px, 8vw, 84px);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .result-key {
+      width: fit-content;
+      margin: 0 auto 24px;
+      padding: 6px 14px;
+      border-top: 2px solid var(--pink);
+      border-bottom: 2px solid var(--pink);
+      color: var(--white);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .result-hero {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      margin: 18px 0 26px;
+    }
+
+    .reporter-figure {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+      border: 2px solid rgba(255, 64, 189, 0.42);
+      border-radius: 50%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255, 64, 189, 0.18), transparent 38%),
+        rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.035);
+    }
+
+    .reporter-figure svg,
+    .reporter-figure img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .reporter-figure img {
+      object-fit: contain;
+      transform: scale(1);
+    }
+
+    .result-desc {
+      color: var(--white);
+      font-size: 17px;
+      text-align: justify;
+    }
+
+    .result-job {
+      margin: 16px 0;
+      padding: 18px 20px;
+      border-left: 6px solid var(--pink);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--lavender-soft);
+      font-weight: 800;
+    }
+
+    .result-extra {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0 30px;
+    }
+
+    .result-extra-card {
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .result-extra-title {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--pink);
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .result-extra-card ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .result-extra-card li::marker {
+      color: var(--pink);
+    }
+
+    .result-score {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+      margin: 28px 0 34px;
+    }
+
+    .pie-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--pink) 0 100%);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 18px 40px rgba(0, 0, 0, 0.24);
+    }
+
+    .pie-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 48px;
+      border-radius: 50%;
+      background: var(--navy);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .pie-center {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      text-align: center;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .pie-center strong {
+      display: block;
+      color: var(--pink);
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .score-legend {
+      display: grid;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--dot-color);
+    }
+
+    .legend-score {
+      display: block;
+      color: var(--white);
+      font-size: 14px;
+    }
+
+    .result-ending {
+      margin: 32px 0 30px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(255, 64, 189, 0.46);
+    }
+
+    .ending-title {
+      margin-bottom: 16px;
+      color: var(--white);
+      font-family: Georgia, "Times New Roman", "SimSun", serif;
+      font-size: clamp(29px, 5vw, 48px);
+      line-height: 1.12;
+    }
+
+    .ending-text {
+      margin: 18px 0;
+      color: var(--white);
+      font-size: 18px;
+    }
+
+    .ending-highlight {
+      color: var(--pink);
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 4;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--pink);
+      color: var(--navy);
+      font-weight: 900;
+      opacity: 0;
+      transform: translate(-50%, 18px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 860px) {
+      body {
+        background:
+          linear-gradient(90deg, var(--lavender) 0 14px, transparent 14px),
+          radial-gradient(circle at 80% 55%, rgba(255, 64, 189, 0.18), transparent 20rem),
+          linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+      }
+
+      .poster-shell {
+        padding: 56px 14px 26px 28px;
+      }
+
+      .top-band {
+        top: 26px;
+        height: 46px;
+      }
+
+      .vertical-word {
+        left: -9px;
+        bottom: 18px;
+        font-size: 42px;
+        opacity: 0.82;
+        text-shadow: 5px 0 0 rgba(255, 253, 248, 0.92);
+      }
+
+      .app {
+        margin-top: 30px;
+      }
+
+      .quiz-card {
+        min-height: 0;
+      }
+
+      .page {
+        min-height: auto;
+      }
+
+      .result-hero,
+      .result-score {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .quiz-card {
+        padding: 24px 16px;
+      }
+
+      h1 {
+        font-size: clamp(34px, 11vw, 46px);
+      }
+
+      .question-title {
+        font-size: 21px;
+      }
+
+      .progress-row {
+        display: grid;
+        gap: 2px;
+      }
+
+      .reporter-figure {
+        width: 156px;
+        height: 156px;
+      }
+
+      .pie-wrap {
+        width: 168px;
+        height: 168px;
+      }
+
+      .pie-wrap::after {
+        inset: 42px;
+      }
+
+      .option {
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .letter {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+      }
+
+      .option-text,
+      .desc,
+      .result-desc,
+      .result-extra-card,
+      .ending-text {
+        font-size: 15px;
+      }
+
+      .result-extra-title {
+        font-size: 16px;
+      }
+
+      button {
+        flex: 1 1 130px;
+        padding-inline: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-band" aria-hidden="true"></div>
+  <div class="vertical-word" aria-hidden="true">journalist</div>
+
+  <main class="poster-shell">
+    <section class="app" aria-label="记者类型测试">
+      <div class="quiz-card">
+        <div id="start-page" class="page active">
+          <div>
+            <p class="eyebrow">轻量互动测试</p>
+            <h1>测测你最有可能成为的<span class="pink-line">记者类型</span></h1>
+            <p class="desc">你已经是这样的记者了吗？用 14 道题观察你的新闻实践气质：你会先追问证据，奔赴现场，倾听人物，还是把复杂信息重新组织给更多人看见。</p>
+            <div class="meta-list">
+              <div class="meta-item"><span class="meta-icon">14</span><span>道选择题，凭第一反应作答</span></div>
+              <div class="meta-item"><span class="meta-icon">6</span><span>种记者气质，结果仅供互动参考</span></div>
+            </div>
+            <button id="start-btn" type="button">开始答题</button>
+          </div>
+        </div>
+
+        <div id="question-page" class="page">
+          <div>
+            <div class="progress-wrap" aria-live="polite">
+              <div class="progress-row">
+                <span id="question-count">第 1 / 14 题</span>
+                <span id="answer-hint">请选择一个最接近你的选项</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-bar" id="progress-bar"></div>
+              </div>
+            </div>
+            <h2 class="question-title" id="question-text"></h2>
+            <div class="options" id="options-box"></div>
+            <div class="btn-group">
+              <button class="secondary" id="prev-btn" type="button" disabled>上一题</button>
+              <button id="next-btn" type="button" disabled>下一题</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="result-page" class="page">
+          <div>
+            <p class="result-kicker">你的测试结果</p>
+            <h2 class="result-title" id="result-name"></h2>
+            <p class="result-key" id="result-keywords"></p>
+            <div class="result-hero">
+              <div class="reporter-figure" id="result-figure" aria-hidden="true"></div>
+              <p class="result-desc" id="result-desc"></p>
+            </div>
+            <p class="result-job" id="result-job"></p>
+            <div class="result-extra" id="result-extra"></div>
+            <div class="result-score" id="result-score"></div>
+            <div class="result-ending">
+              <p class="eyebrow">测试结束</p>
+              <h3 class="ending-title">记者并不只有<span class="pink-line">一种样子</span></h3>
+              <p class="ending-text">有人奔赴现场，有人追问真相，有人倾听故事，也有人用数据、影像和平台语言重新组织信息。</p>
+              <p class="ending-text">欢迎来到<span class="ending-highlight">首都女记者协会北师大交流会</span>，听她们讲述现场、选择与成长。</p>
+            </div>
+            <div class="btn-group">
+              <button class="secondary" id="restart-btn" type="button">重新测试</button>
+              <button id="share-btn" type="button">分享测试链接</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">结果已复制</div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. 第一次接触一个新闻事件时，你最想先做什么？",
+        options: [
+          "查清事情的来龙去脉，看看有没有被忽略的疑点。",
+          "赶到现场，先观察当下正在发生什么。",
+          "找到事件中的具体人物，听听他们怎么讲自己的经历。",
+          "看看这件事在网络上如何被讨论、转述和放大。"
+        ]
+      },
+      {
+        q: "2. 你最容易被哪类新闻作品打动？",
+        options: [
+          "抽丝剥茧、一步步揭开真相的调查报道。",
+          "有强烈现场感，让人像亲历事件一样的报道。",
+          "通过一个人的故事，看见一个群体或时代的变化。",
+          "用清楚的数据和图表，把复杂问题讲明白的报道。"
+        ]
+      },
+      {
+        q: "3. 如果你要采访一个人，你最在意什么？",
+        options: [
+          "对方说法里有没有矛盾，哪些细节还需要核实。",
+          "对方当下的状态和周围环境能不能反映问题。",
+          "对方真正想表达什么，哪些经历没有被看见。",
+          "这段采访能不能转化成适合传播的标题、片段或话题。"
+        ]
+      },
+      {
+        q: "4. 面对一个复杂选题，你通常会怎么处理？",
+        options: [
+          "列出时间线、相关人物和证据链，先把逻辑理清。",
+          "找到几个关键场景，判断哪里最适合进入现场。",
+          "把材料整理成结构，看看数据之间有什么关系。",
+          "想想能不能用图片、视频或短片把它讲得更直观。"
+        ]
+      },
+      {
+        q: "5. 如果给你一天时间完成一篇报道，你会优先选择哪种方式？",
+        options: [
+          "深挖资料，找到更关键的背景和证据。",
+          "多跑几个地方，把现场细节尽量记录下来。",
+          "认真采访一个人，把他的故事写完整。",
+          "拍摄画面、记录声音，用影像呈现现场氛围。"
+        ]
+      },
+      {
+        q: "6. 你觉得自己更擅长哪种能力？",
+        options: [
+          "发现问题背后的漏洞和不合理之处。",
+          "在变化很快的环境里快速反应。",
+          "从大量信息里整理出清晰结构。",
+          "把内容包装成更容易被看见、被理解的形式。"
+        ]
+      },
+      {
+        q: "7. 如果你要做一个校园新闻选题，你最想做哪一个？",
+        options: [
+          "一项校园制度背后，学生真正遇到的问题是什么？",
+          "活动现场发生了什么，哪些瞬间最值得记录？",
+          "一个普通同学的选择，如何反映大学生活的变化？",
+          "用一组图像或短视频，记录校园里的某种情绪。"
+        ]
+      },
+      {
+        q: "8. 如果你的报道发布后，你最希望它产生什么效果？",
+        options: [
+          "让更多人看见问题，并推动进一步追问。",
+          "让读者感到“我好像就在现场”。",
+          "让复杂信息变得清楚、可信、容易理解。",
+          "让更多人愿意转发、评论，并参与讨论。"
+        ]
+      },
+      {
+        q: "9. 你收到一份很长的材料，第一反应通常是？",
+        options: [
+          "先判断材料来源和证据强度，标出需要交叉验证的部分。",
+          "找出材料中能对应到真实场景的人、地点和时间。",
+          "寻找里面最能代表人物处境的一句话或一个细节。",
+          "把材料拆成几个模块，整理出清楚的结构和重点。"
+        ]
+      },
+      {
+        q: "10. 如果现场很混乱，你最可能抓住什么？",
+        options: [
+          "谁在负责、谁在回应、谁的说法前后不一致。",
+          "事件正在如何变化，哪些信息需要立刻记录。",
+          "现场人物的表情、动作和一句脱口而出的话。",
+          "最有视觉冲击力、最能说明问题的画面。"
+        ]
+      },
+      {
+        q: "11. 写报道标题时，你更偏向哪一种？",
+        options: [
+          "准确指出问题核心，不夸张也不放过关键矛盾。",
+          "突出现场状态，让人迅速感到事情正在发生。",
+          "从人物命运或情绪切入，让读者愿意继续读。",
+          "考虑平台语感和传播节奏，让标题更容易被打开。"
+        ]
+      },
+      {
+        q: "12. 做完一次采访后，你通常最想补充什么？",
+        options: [
+          "再找一个独立信源，确认关键事实是否站得住。",
+          "回到现场再看一次，确认细节有没有遗漏。",
+          "继续追问人物经历，找到更深层的选择和动机。",
+          "补一组数据或背景，让故事不只停留在个体层面。"
+        ]
+      },
+      {
+        q: "13. 你更喜欢怎样呈现一个复杂议题？",
+        options: [
+          "用证据链和时间线，把问题一步步推进。",
+          "用现场片段和即时观察，保留事件的温度。",
+          "用一位具体人物带出更大的群体经验。",
+          "用图表、交互或信息卡，让读者快速理解。"
+        ]
+      },
+      {
+        q: "14. 如果要为一场交流会做传播，你最想负责什么？",
+        options: [
+          "梳理嘉宾观点，提炼真正值得追问的问题。",
+          "记录现场流程和关键瞬间，保证信息及时准确。",
+          "采访参与者，写出她们为什么来到这里。",
+          "策划推文、短视频和互动话题，让更多人参与进来。"
+        ]
+      }
+    ];
+
+    const answerMap = [
+      ["真相猎手", "现场雷达", "故事捕手", "内容策展人"],
+      ["真相猎手", "现场雷达", "故事捕手", "数据侦探"],
+      ["真相猎手", "现场雷达", "故事捕手", "内容策展人"],
+      ["真相猎手", "现场雷达", "数据侦探", "画面捕手"],
+      ["真相猎手", "现场雷达", "故事捕手", "画面捕手"],
+      ["真相猎手", "现场雷达", "数据侦探", "内容策展人"],
+      ["真相猎手", "现场雷达", "故事捕手", "画面捕手"],
+      ["真相猎手", "现场雷达", "数据侦探", "内容策展人"],
+      ["真相猎手", "现场雷达", "故事捕手", "数据侦探"],
+      ["真相猎手", "现场雷达", "故事捕手", "画面捕手"],
+      ["真相猎手", "现场雷达", "故事捕手", "内容策展人"],
+      ["真相猎手", "现场雷达", "故事捕手", "数据侦探"],
+      ["真相猎手", "现场雷达", "故事捕手", "数据侦探"],
+      ["真相猎手", "现场雷达", "故事捕手", "内容策展人"]
+    ];
+
+    const resultData = {
+      "真相猎手": {
+        keywords: "追问 / 证据 / 逻辑 / 坚持",
+        desc: "你像一位带着放大镜进入现场的人。很多信息会先以情绪、热度和片段的形式出现，而你可能更容易停下来，去看它们之间的缝隙：证据在哪里？谁的声音还没有出现？哪些说法需要再次核实？你未必急着给出答案，更多时候，你愿意让问题多停留一会儿，等线索慢慢显出形状。",
+        extra: [
+          "你已经具备的气质：你对复杂信息有耐心，也能在矛盾处保持敏感。你可能习惯把一个看似完整的叙述拆开来看，确认其中的来源、证据和逻辑关系。这种气质适合处理需要反复核实、持续追问、谨慎判断的选题。它让你不轻易被表象带走，也让你能够在尚未明朗的地方继续寻找。",
+          "你已经是这样的记者了吗？或许下一步可以试试：下次看到一个热门事件时，可以先把情绪放在一旁，列出三个问题：目前哪些事实已经确定？哪些说法仍需要证据？还有哪些相关者没有被听见？当你开始把疑问整理成线索，把线索放回事实链中，你就已经在接近“真相猎手”的工作方式。"
+        ],
+        job: "适合方向：调查报道、深度报道、社会议题追踪、事实核查、公共政策监督。"
+      },
+      "现场雷达": {
+        keywords: "反应 / 行动 / 判断 / 抗压",
+        desc: "你像一台安静开启的现场雷达，容易捕捉到环境里的变化。人群的移动、气氛的转折、一个突然停顿的表情，都可能成为你理解事件的入口。相比长时间停留在远处观察，你可能更愿意靠近现场，确认正在发生的事情。很多关键细节，也许只有在场的人才能真正看见。",
+        extra: [
+          "你已经具备的气质：你有较强的行动力和临场感，面对变化时不容易僵住。你能够在信息尚不完整的时候，先判断现场中最值得记录的部分。你适合节奏较快、情况复杂、需要即时判断的报道场景。你的优势在于愿意靠近，也愿意把现场的温度、秩序和不确定性带给没有到场的人。",
+          "你已经是这样的记者了吗？或许下一步可以试试：下次置身一个公共活动、突发场景或人群聚集的现场时，可以试着记录三个细节：谁在场？发生了什么？哪个瞬间最能说明问题？你也可以练习用一分钟写出一段现场导语，把环境、人物和关键动作放进去。当你开始对现场保持敏感，新闻感会慢慢出现。"
+        ],
+        job: "适合方向：现场报道、突发新闻、活动报道、灾害与公共事件报道。"
+      },
+      "故事捕手": {
+        keywords: "倾听 / 共情 / 细腻 / 叙事",
+        desc: "你像一位安静的倾听者，容易在事件中看见具体的人。你会关心一个人如何经历变化，如何做出选择，又如何在生活的缝隙中安放自己。你关注事件，也关注事件落在人身上的回声。人的迟疑、沉默、停顿和回忆，可能都是你理解世界的入口。",
+        extra: [
+          "你已经具备的气质：你对人的处境和情绪较为敏感，也愿意慢慢理解复杂经验。你不会急着把采访对象压缩成一个观点或标签，更倾向于给对方留下讲述自己的空间。这种气质适合需要耐心、信任和细腻表达的报道。你的力量来自一种温和的专注：你相信人的生活值得被认真听见，也值得被认真记录。",
+          "你已经是这样的记者了吗？或许下一步可以试试：和一个人交谈时，可以多问一句：“那时你是怎么想的？”或者“这件事后来对你有什么影响？”先听完，再记录。试着写下一个最打动你的细节，再想一想它和更大的背景有什么关系。当你开始让一个人的经验拥有完整的来处和去处，你就在靠近“故事捕手”的写作方式。"
+        ],
+        job: "适合方向：人物特写、深度访谈、口述史、普通人叙事。"
+      },
+      "数据侦探": {
+        keywords: "结构 / 分析 / 整合 / 可视化",
+        desc: "你像一位在数字和结构中寻找线索的侦探。零散的信息来到你面前时，你可能会先看它们之间的关系：趋势如何变化？比例是否异常？不同群体之间有什么差异？数据在你这里并不只是表格，它更像一张隐约展开的地图，帮助你从个别事件走向更清晰的整体判断。",
+        extra: [
+          "你已经具备的气质：你有较强的结构感，擅长把复杂问题拆开、分类、比较，再重新组织成清楚的表达。你关心事实，也关心事实之间如何连接。你适合处理信息量大、逻辑关系复杂、需要解释清楚的问题。你的优势在于能够让数据回到现实中，帮助读者看见一个问题的范围、变化和可能的原因。",
+          "你已经是这样的记者了吗？或许下一步可以试试：下次看到一个宏大的社会话题时，可以试着找一组数据来验证它。变化在哪里？差异有多大？哪些群体被统计进来了？哪些群体可能被遗漏？你也可以把一组数据画成简单图表，再用一句话解释它说明了什么。当你能把复杂信息讲清楚，你已经拥有了“数据侦探”的起点。"
+        ],
+        job: "适合方向：数据新闻、解释性报道、政策报道、信息图表、可视化叙事。"
+      },
+      "画面捕手": {
+        keywords: "画面 / 捕捉 / 审美 / 现场感",
+        desc: "你像一位用镜头思考的人。一个动作、一束光、一个停顿的背影，都可能被你看成叙事的开始。你会关心事情如何发生，也会关心它如何被看见。画面对你来说是一种有力量的新闻语言，它可以保留情绪、气氛、关系和瞬间，让人通过观看进入现场。",
+        extra: [
+          "你已经具备的气质：你对画面、节奏和氛围有敏感度，能够从视觉细节中捕捉情绪和意义。你可能会注意到别人忽略的动作、构图、光线或空间关系，也容易把抽象问题转化为可被看见的场景。你适合用影像接近现实，用画面建立读者和现场之间的联系。",
+          "你已经是这样的记者了吗？或许下一步可以试试：用手机记录一个普通场景，可以只拍三个镜头：一个环境、一个人物、一个细节。然后想一想：如果没有文字，别人能否大致理解这里发生了什么？你也可以练习为一组照片写标题和说明。好的影像叙事，往往从“看见”开始，也从“为什么这样看”开始。"
+        ],
+        job: "适合方向：新闻摄影、视频报道、纪录短片、视觉叙事、短视频新闻。"
+      },
+      "内容策展人": {
+        keywords: "传播 / 策划 / 平台 / 互动",
+        desc: "你像一位在信息河流中整理航线的人。你关心内容，也关心它如何被看见、被理解、被讨论。标题、节奏、平台语境和用户反馈，可能都是你观察新闻传播的线索。你会思考一条信息怎样进入公共视野，也会思考怎样的表达方式更容易抵达具体的人。",
+        extra: [
+          "你已经具备的气质：你对传播路径和受众反应比较敏感，擅长把信息重新组织成更容易进入公共讨论的形式。你关注表达，也关注表达抵达谁、如何抵达。你适合处理需要平台意识、用户意识和内容整合能力的工作。你的能力体现在内容选择、节奏安排、形式转换和互动设计之中。",
+          "你已经是这样的记者了吗？或许下一步可以试试：观察一条刷屏内容，可以试着分析它为什么被转发：标题是否抓人？情绪是否明确？形式是否轻巧？它是否回应了某种集体感受？你也可以把同一条新闻信息分别改写成公众号标题、短视频标题和社交平台文案。理解传播机制，是学习如何让有价值的信息更好抵达公众的一部分。"
+        ],
+        job: "适合方向：新媒体内容策划、社交平台传播、新闻运营、互动报道、议题策展。"
+      }
+    };
+
+    const typeColors = {
+      "真相猎手": "#ff4fbd",
+      "现场雷达": "#f2c184",
+      "故事捕手": "#cdb4ff",
+      "数据侦探": "#9fb8ff",
+      "画面捕手": "#fff4df",
+      "内容策展人": "#b989f4"
+    };
+
+    function reporterFigure(type) {
+      const badgeMap = {
+        "真相猎手": "badge-truth-hunter.png",
+        "现场雷达": "badge-scene-radar.png",
+        "故事捕手": "badge-story-catcher.png",
+        "数据侦探": "badge-data-detective.png",
+        "画面捕手": "badge-frame-catcher.png",
+        "内容策展人": "badge-content-curator.png"
+      };
+      const src = badgeMap[type] || badgeMap["真相猎手"];
+      return `<img src="${src}" alt="${type}配图">`;
+    }
+
+    const pages = {
+      start: document.getElementById("start-page"),
+      question: document.getElementById("question-page"),
+      result: document.getElementById("result-page")
+    };
+
+    const questionText = document.getElementById("question-text");
+    const questionCount = document.getElementById("question-count");
+    const answerHint = document.getElementById("answer-hint");
+    const optionsBox = document.getElementById("options-box");
+    const progressBar = document.getElementById("progress-bar");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const resultFigure = document.getElementById("result-figure");
+    const resultExtra = document.getElementById("result-extra");
+    const resultScore = document.getElementById("result-score");
+    const toast = document.getElementById("toast");
+
+    let currentQuestion = 0;
+    let userAnswers = [];
+    let latestResult = "";
+
+    function showPage(page) {
+      Object.values(pages).forEach((item) => item.classList.remove("active"));
+      page.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const question = questions[currentQuestion];
+      const answered = userAnswers[currentQuestion] !== undefined;
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+      questionText.textContent = question.q;
+      questionCount.textContent = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+      answerHint.textContent = answered ? "已选择，可以继续" : "请选择一个最接近你的选项";
+      progressBar.style.width = `${progress}%`;
+      optionsBox.innerHTML = "";
+
+      question.options.forEach((option, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "option";
+        item.setAttribute("aria-pressed", String(userAnswers[currentQuestion] === index));
+        item.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}</span><span class="option-text">${option}</span>`;
+
+        if (userAnswers[currentQuestion] === index) {
+          item.classList.add("selected");
+        }
+
+        item.addEventListener("click", () => {
+          userAnswers[currentQuestion] = index;
+          renderQuestion();
+        });
+
+        optionsBox.appendChild(item);
+      });
+
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.disabled = !answered;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "提交答案" : "下一题";
+    }
+
+    function calculateScore() {
+      const scores = Object.fromEntries(Object.keys(resultData).map((key) => [key, 0]));
+
+      userAnswers.forEach((answerIndex, questionIndex) => {
+        const type = answerMap[questionIndex][answerIndex];
+        scores[type] += 1;
+      });
+
+      const ranking = Object.entries(scores).sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return Object.keys(resultData).indexOf(a[0]) - Object.keys(resultData).indexOf(b[0]);
+      });
+
+      return {
+        type: ranking[0][0],
+        scores,
+        ranking
+      };
+    }
+
+    function buildPieGradient(ranking) {
+      const total = questions.length;
+      let current = 0;
+      const segments = ranking
+        .filter(([, score]) => score > 0)
+        .map(([type, score]) => {
+          const start = (current / total) * 100;
+          current += score;
+          const end = (current / total) * 100;
+          return `${typeColors[type]} ${start}% ${end}%`;
+        });
+
+      return `conic-gradient(${segments.join(", ")})`;
+    }
+
+    function renderScoreChart(result) {
+      const pieGradient = buildPieGradient(result.ranking);
+      const legend = result.ranking.map(([type, score]) => {
+        const percent = Math.round((score / questions.length) * 100);
+        return `
+          <div class="legend-item">
+            <span class="legend-dot" style="--dot-color: ${typeColors[type]}"></span>
+            <span>${type}</span>
+            <span class="legend-score">${score} 题 / ${percent}%</span>
+          </div>
+        `;
+      }).join("");
+
+      resultScore.innerHTML = `
+        <div class="pie-wrap" style="background: ${pieGradient}">
+          <div class="pie-center"><span><strong>${questions.length}</strong>题总计</span></div>
+        </div>
+        <div class="score-legend">${legend}</div>
+      `;
+    }
+
+    function splitIntoPoints(text) {
+      return text
+        .split(/(?<=。)/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function showResult(result) {
+      const data = resultData[result.type];
+      latestResult = result.type;
+
+      document.getElementById("result-name").textContent = result.type;
+      document.getElementById("result-keywords").textContent = data.keywords;
+      document.getElementById("result-desc").textContent = data.desc;
+      document.getElementById("result-job").textContent = data.job;
+      resultFigure.innerHTML = reporterFigure(result.type);
+      resultExtra.innerHTML = data.extra.map((item) => {
+        const dividerIndex = item.indexOf("：");
+        const label = item.slice(0, dividerIndex);
+        const content = item.slice(dividerIndex + 1);
+        const points = splitIntoPoints(content)
+          .map((point) => `<li>${point}</li>`)
+          .join("");
+        return `
+          <section class="result-extra-card">
+            <strong class="result-extra-title">${label}：</strong>
+            <ul>${points}</ul>
+          </section>
+        `;
+      }).join("");
+      renderScoreChart(result);
+
+      showPage(pages.result);
+    }
+
+    function resetQuiz() {
+      currentQuestion = 0;
+      userAnswers = [];
+      latestResult = "";
+      showPage(pages.start);
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", () => {
+      showPage(pages.question);
+      renderQuestion();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      currentQuestion -= 1;
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (userAnswers[currentQuestion] === undefined) return;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion += 1;
+        renderQuestion();
+        return;
+      }
+
+      showResult(calculateScore());
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", resetQuiz);
+
+    document.getElementById("share-btn").addEventListener("click", async () => {
+      const shareData = {
+        title: "测测你最有可能成为的记者类型",
+        text: "来测测你最有可能成为哪一种记者。",
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          showToast("已打开分享面板");
+          return;
+        }
+
+        await navigator.clipboard.writeText(shareData.url);
+        showToast("测试链接已复制");
+      } catch (error) {
+        showToast("分享未完成，可复制浏览器地址");
+      }
+    });
+  </script>
+</body>
+</html>
